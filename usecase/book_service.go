@@ -1,8 +1,6 @@
-package repository
+package usecase
 
-import (
-	"ddd/model"
-)
+import 	"ddd/model"
 
 type Repository interface {
 	Create(b model.Book) model.Book

@@ -17,7 +17,7 @@ func NewBookRepo() *BookRepo {
 }
 
 func (r *BookRepo) Create(b model.Book) model.Book {
-	r.mu.Lock()
+	r.mu.Lock()	
 	defer r.mu.Unlock()
 
 	b.ID = r.nextID
@@ -46,7 +46,7 @@ func (r *BookRepo) Deletebyid(id int) (bool, error) {
 			return true, nil
 		}
 	}
-	return false, nil
+	return false, model.ErrNotFound
 }
 
 func (r *BookRepo) Update(id int, b model.Book) (model.Book,error){
