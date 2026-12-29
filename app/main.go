@@ -1,24 +1,38 @@
 package main
 
 import (
+	"database/sql"
+	"fmt"
 	"log"
-	"net/http"
+	"os"
 
-	"ddd/internal/repository/memory"
-	"ddd/internal/rest"
-	"ddd/repository"
+	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/joho/godotenv"
 )
 
 func main() {
-	repo := memory.NewBookRepo()
-	svc := repository.NewServise(repo)
-	handler := rest.NewBookHandler(svc)
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("POST /books", handler.Create)
-	mux.HandleFunc("GET /books/{id}", handler.GetByID)
-	mux.HandleFunc("DELETE /delete/{id}", handler.DeleteByID)
-	mux.HandleFunc("PUT /update/{id}", handler.Updateid)
+	err := godotenv.Load()
+	if err != nil {
+		log.Println("No .env file found, falling back to system environment variables")
+	}
+	db := os.Getenv("POSTGRESQL")
+	database, err := sql.Open("pgx", db)
+	if err != nil {
+		log.Fatal("baza ulashda kamchilik")
+	}
+	defer database.Close()
 
-	log.Fatal(http.ListenAndServe(":8080", mux))
+	if err := database.Ping(); err != nil {
+		log.Fatal("trouble in db connection")
+	}
+	query, err := os.ReadFile("migrations/001_db.up.sql")
+	if err != nil {
+		log.Fatal("bazani oqishda xatolik")
+	}
+	if _, err = database.Exec(string(query)); err != nil {
+		log.Fatal("miigratsiya xatosi")
+	}
+	fmt.Println("ulandi")
+
 }
